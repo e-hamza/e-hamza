@@ -1,4 +1,4 @@
-const F='ns-files',S='ns-shell-2',SH=['./','core.js','icon-180.png'];
+const F='ns-files',S='ns-shell-3',SH=['./','core.js','icon-180.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(S).then(c=>c.addAll(SH.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(k=>k!==F&&k!==S).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url),b=new URL('./',self.location).pathname;if(e.request.method!=='GET'||u.origin!==location.origin||!u.pathname.startsWith(b))return;const p=u.pathname.slice(b.length);if(/^(v\.json|p\.bin|sw\.js)$/.test(p))return;
