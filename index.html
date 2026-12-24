@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Northstar</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Northstar"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#0b0d12">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%}body{background:#0b0d12;color:#fff;font:400 17px/1.45 -apple-system,BlinkMacSystemFont,"Inter Tight",system-ui,sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+main{min-height:100%;max-width:440px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center}
+.i{width:76px;height:76px;border-radius:17px;display:block}h1{font-size:30px;line-height:1.1;letter-spacing:-.03em;font-weight:700;margin:20px 0 8px}p{color:#b6bdcb}
+ol{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:14px}li{display:flex;gap:13px;align-items:flex-start}li b{flex:none;width:28px;height:28px;border-radius:7px;background:#2459ff;display:flex;align-items:center;justify-content:center;font-size:15px}li span{padding-top:2px}li strong{font-weight:650}
+button{font:600 17px/1 inherit;font-family:inherit;font-size:17px;font-weight:600;color:#fff;background:#2459ff;border:0;border-radius:12px;min-height:52px;padding:0 20px;width:100%;margin-top:26px}button:disabled{opacity:.6}form button{margin-top:14px}button.q{background:none;color:#9db8ff;margin-top:10px}
+input{width:100%;min-height:52px;border-radius:12px;border:1.5px solid #3a4050;background:#171a22;color:#fff;font:400 16px inherit;font-family:inherit;padding:0 14px;margin-top:24px}
+.bar{height:6px;border-radius:3px;background:#252a35;margin-top:24px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#2459ff;transition:width .2s}[hidden]{display:none!important}
+</style></head><body><main>
+<img class="i" src="icon-180.png" alt="">
+<section id="add" hidden><h1>Add Northstar to your phone</h1><p>It opens full screen and works without internet.</p><ol><li><b>1</b><span>Tap <strong>Share</strong> in Safari. It can sit behind the <strong>⋯</strong> button.</span></li><li><b>2</b><span>Tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</span></li><li><b>3</b><span>Open Northstar from its icon.</span></li></ol><button class="q" id="here">Open it here instead</button></section>
+<section id="ask" hidden><h1>Paste your private link</h1><p id="why">You need it once on each device.</p><input id="key" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://" aria-label="Private link"><button id="ok">Open</button></section>
+<section id="pass" hidden><h1>Password</h1><p id="pwhy">Only once on this device.</p><form id="pf"><input id="pw" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Password"><button id="po">Open Northstar</button></form></section>
+<section id="load" hidden><h1>Getting ready</h1><p id="msg">One download, then it works offline.</p><div class="bar"><i id="pb"></i></div><button id="again" hidden>Try again</button></section>
+</main>
+<script src="core.js"></script><script>
+(()=>{const $=i=>document.getElementById(i),show=i=>['add','ask','pass','load'].forEach(x=>$(x).hidden=x!==i);
+const parse=s=>{const m=/(?:^|[#&?])k=([A-Za-z0-9_-]{43})/.exec(s)||/^([A-Za-z0-9_-]{43})$/.exec(s.trim());return m?m[1]:''};
+const sa=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+let link=parse(location.hash);const NOSW='This browser cannot store the app. Turn off private browsing and open the link again.',NET='No connection. Check your internet and try again.';
+const need=()=>{if(link){show('pass');$('pw').focus()}else show('ask')};
+async function run(k){show('');const slow=setTimeout(()=>show('load'),500);$('again').hidden=true;$('msg').textContent='One download, then it works offline.';
+  try{if(!('serviceWorker'in navigator)||!window.caches)throw 'nosw';await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+    if(!(await NS.has()))await NS.pull(k,p=>$('pb').style.width=Math.round(p*100)+'%');NS.key(k);clearTimeout(slow);location.replace('app.html')}
+  catch(e){clearTimeout(slow);if(e==='key'){NS.key('');need();return}
+    $('msg').textContent=e==='nosw'?NOSW:'The download did not finish. Check your internet and try again.';show('load');$('again').hidden=false;$('again').onclick=()=>run(k)}}
+$('pf').onsubmit=async ev=>{ev.preventDefault();const w=$('pw').value,b=$('po'),say=t=>{$('pwhy').textContent=t;b.disabled=false;b.textContent='Open Northstar'};if(!w.trim())return;b.disabled=true;b.textContent='Opening…';
+  let i;try{i=await NS.info()}catch(e){return say(NET)}if(!await NS.linkOk(link,i)){link='';$('why').textContent='That link is not complete, or is an old one. Paste the full link.';say('Only once on this device.');return show('ask')}
+  const k=await NS.derive(link,w);try{await NS.open1(k,NS.b64(i.c))}catch(e){say('Wrong password. Try again.');$('pw').select();return}say('Only once on this device.');$('pw').value='';run(k)};
+$('here').onclick=need;$('ok').onclick=()=>{link=parse($('key').value);if(link)need();else $('why').textContent='Paste the full link, including the part after the # sign.'};
+const k=NS.key();if(k)run(k);else if(ios&&!sa&&link)show('add');else need()})();
+</script></body></html>
